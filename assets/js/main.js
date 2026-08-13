@@ -215,12 +215,33 @@
       }
 
       var note = document.getElementById('form-status');
-      if (note) {
-        note.textContent =
-          'Thanks — this is a static copy of the site, so the message was not sent. ' +
-          'Please call 865-859-7800 (North) or 865-218-7463 (West) to reach the office.';
-        note.hidden = false;
-      }
+      var button = form.querySelector('button[type="submit"]');
+      var say = function (message) {
+        if (note) {
+          note.textContent = message;
+          note.hidden = false;
+        }
+      };
+
+      if (button) { button.disabled = true; }
+      say('Sending…');
+
+      fetch('/api/contact', { method: 'POST', body: new FormData(form) })
+        .then(function (response) {
+          return response.json().catch(function () { return {}; });
+        })
+        .then(function (result) {
+          if (!result || !result.ok) { throw new Error(result && result.error); }
+          form.reset();
+          say('Thanks — your message is on its way. We will be in touch soon.');
+        })
+        .catch(function (error) {
+          say((error.message || 'The message could not be sent.') +
+            ' Please call 865-859-7800 (North) or 865-218-7463 (West) to reach the office.');
+        })
+        .then(function () {
+          if (button) { button.disabled = false; }
+        });
     });
   }
 })();

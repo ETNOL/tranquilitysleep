@@ -1,0 +1,17 @@
+name = "tranquility-mailer"
+main = "src/index.js"
+compatibility_date = "2026-08-01"
+
+# Private: reachable only through the Pages project's MAILER service binding.
+workers_dev = false
+
+[vars]
+# Must be an address on a zone in this account.
+CONTACT_FROM = "forms@tranquilitysleep.com"
+# Must be a verified Email Routing destination address (free to send to).
+CONTACT_TO = "office@tranquilitysleep.com"
+
+[[send_email]]
+name = "EMAIL"
+# Pins the binding to this one recipient, so a bug can't turn it into a relay.
+destination_address = "office@tranquilitysleep.com"

@@ -183,7 +183,11 @@
           <h2>Get in Touch</h2>
           <p class="form__note">Fields marked with an <span class="form__required">*</span> are required.</p>
 
-          <form class="form" id="contact-form" novalidate style="margin-top: 20px">
+          <form class="form" id="contact-form" method="post" action="/api/contact" novalidate style="margin-top: 20px">
+            <div hidden aria-hidden="true">
+              <label for="cf-website">Website</label>
+              <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
             <div class="form__field">
               <label for="cf-name">Name <span class="form__required">*</span></label>
               <input id="cf-name" name="name" type="text" required autocomplete="name">

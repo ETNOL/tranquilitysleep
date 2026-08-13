@@ -47,6 +47,33 @@ python3 build.py
 Editing the `.html` files directly also works, but a rebuild will overwrite them.
 `assets/css/style.css` and `assets/js/main.js` are hand-maintained and never generated.
 
+## Contact form backend
+
+Entirely on Cloudflare — no third-party mail service.
+
+```
+functions/api/contact.js   Pages Function at POST /api/contact — validation, honeypot
+mailer/                    Worker holding the send_email binding
+test-contact.mjs           node test-contact.mjs
+```
+
+Two pieces because Pages Functions cannot hold a `send_email` binding; service bindings
+(which Pages does support) bridge the gap. The mailer has no route and no workers.dev
+subdomain, so it is only reachable from the Pages Function.
+
+Setup:
+
+1. Email Routing on the zone → add the office address as a **destination address** and
+   verify it. Sending to a verified destination is free on every plan.
+2. Set `CONTACT_FROM` (an address on the zone) and `CONTACT_TO` (the verified address) in
+   `mailer/wrangler.toml`, in both `[vars]` and `send_email.destination_address`.
+3. `cd mailer && npx wrangler deploy`
+4. Pages project → Settings → Functions → Service bindings → add `MAILER` →
+   `tranquility-mailer`. Redeploy Pages.
+
+Local: `npx wrangler pages dev . --service MAILER=tranquility-mailer` (remote mailer), or
+`npx wrangler dev` in `mailer/` for the send path on its own.
+
 ## Design tokens
 
 Lifted from the original Divi configuration:
@@ -64,9 +91,10 @@ Ubuntu (headings) · Nunito (body) · Mulish (buttons) · Open Sans (nav). Conte
 
 ## Differences from the original
 
-- **Contact form has no backend.** The original posts to Ninja Forms. Here the form
-  validates client-side and then tells the visitor to call the office instead of silently
-  dropping the message. Wire `#contact-form` to a real endpoint before using this live.
+- **Contact form posts to Cloudflare, not Ninja Forms.** `functions/api/contact.js` is a
+  Pages Function that validates the submission, drops honeypot hits, and forwards it to
+  the `mailer/` Worker, which sends the email through Cloudflare Email Routing. See
+  "Contact form backend" below.
 - **Divi's scroll-reveal animations are not reproduced.** Content is visible immediately.
 - **Icons are inline SVG** rather than Divi's `ETmodules` icon font, so there is no
   webfont to load for the map pin, phone, and document glyphs.
