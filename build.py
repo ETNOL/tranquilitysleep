@@ -11,6 +11,8 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# The deployed site. Everything outside public/ is tooling and is never uploaded.
+PUBLIC = os.path.join(HERE, "public")
 
 SITE_URL = "https://tranquilitysleep.com/"
 
@@ -470,7 +472,7 @@ def build():
             footer=FOOTER,
             modals=("\n" + MODALS) if page.get("modals") else "",
         )
-        path = os.path.join(HERE, page["file"])
+        path = os.path.join(PUBLIC, page["file"])
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(html)
         print("wrote", page["file"])

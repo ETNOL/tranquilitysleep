@@ -1,0 +1,39 @@
+# Static site + one route (POST /api/contact). Deploy: `npx wrangler deploy`.
+#
+# A Worker rather than a Pages project because the send_email binding below —
+# Cloudflare's own outbound email — is Workers-only. Pages Functions cannot bind
+# it, which is what the old functions/ + mailer/ split existed to work around.
+# Must stay exactly this: it is the Worker already serving tranquilitysleep.com.
+# A different name here would deploy a second Worker and leave production alone.
+name = "tranquilitysleep"
+main = "worker.js"
+compatibility_date = "2026-08-18"
+
+# public/ holds the generated site. Keeping it separate from the repo root keeps
+# build.py, the README, and wrangler's own .wrangler/ state out of the upload.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# html_handling is left at its default (auto-trailing-slash) on purpose: it is what
+# the live site already does. /contacts serves contacts.html and /contacts.html 307s
+# to /contacts, so the indexed extensionless URLs keep working. Setting "none" to
+# avoid that redirect would 404 every one of them.
+
+[vars]
+# Must be on a domain onboarded under Email Service > Email Sending. A subdomain,
+# because the apex carries the practice's own mailboxes and onboarding writes a
+# DMARC record that would judge their mail too. See the README.
+CONTACT_FROM = "noreply@send.tranquilitysleep.com"
+# Must be a verified destination address in the account. Swap to
+# drshuteye@tranquilitysleep.com and redeploy to change who gets the mail.
+CONTACT_TO = "michelle@tranquilitysleep.com"
+
+[[send_email]]
+name = "EMAIL"
+# Pins the binding to this one recipient, so a bug can't turn it into a relay.
+# Sending to a verified destination is free on any plan; an unrestricted
+# recipient list needs a paid Workers plan.
+destination_address = "michelle@tranquilitysleep.com"
+
+[observability]
+enabled = true

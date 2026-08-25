@@ -105,10 +105,11 @@
   }
 
   /* ---- contact form ------------------------------------------------------
-     The original site posts to a Ninja Forms endpoint. This static copy has no
-     backend, so we validate in-page with the Constraint Validation API and
-     show a confirmation instead of losing the data silently or relying on the
-     transient native validation bubble. */
+     The original site posts to a Ninja Forms endpoint. Here the form posts to
+     POST /api/contact in worker.js, which emails the practice. We validate
+     in-page first with the Constraint Validation API, so the visitor gets
+     per-field messages rather than the transient native bubble, then submit
+     with fetch and report what the Worker says. The Worker re-validates. */
   var form = document.getElementById('contact-form');
 
   if (form) {
